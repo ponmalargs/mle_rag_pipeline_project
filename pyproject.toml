@@ -15,16 +15,22 @@ dependencies = [
     "python-dotenv>=1.2.2",
     "qdrant-client>=1.18.0",
     "sentence-transformers>=5.5.1",
+    "pyyaml>=6.0.3",
 ]
 
 [dependency-groups]
 dev = [
     "ipykernel>=7.3.0",
     "pytest>=9.0.3",
+    "ruff>=0.17.6",
 ]
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+testpaths = ["tests"]
+norecursedirs = ["solution", ".venv", "artifacts", ".git"]
+
+[tool.ruff]
+extend-exclude = ["solution"]
 
 [tool.uv]
 required-version = ">=0.13.5"

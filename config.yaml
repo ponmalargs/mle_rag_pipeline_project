@@ -1,0 +1,14 @@
+paths:
+  knowledge_base: data/knowledge_base
+  artifacts: artifacts
+  calibration_set: data/evaluation/calibration.json
+  final_set: data/evaluation/questions.json
+
+chunking:
+  max_chars: 500
+  min_chars: 120
+  sentence_overlap: 1
+
+
+ 
+

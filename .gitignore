@@ -23,3 +23,5 @@ Thumbs.db
 storage/
 solution/reports/*.json
 !solution/reports/reference_evaluation.md
+artifacts/
+.env
