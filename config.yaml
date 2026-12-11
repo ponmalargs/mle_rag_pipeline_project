@@ -32,3 +32,9 @@ decision:
   min_top_score: 0.68     # τ: middle of the calibration gap 0.650–0.716 (Step 3.2)
   min_margin: 0.03        # μ: middle of the calibration gap 0.017–0.050 (Step 3.2)
   min_term_coverage: 0.5  # θ: share of question content words found in evidence (0 = off)
+
+generation:
+  mode: extractive        # extractive (deterministic, no key) | llm (Step 4.4)
+  max_sentences: 2        # sentences quoted in an answer
+  min_term_overlap: 1     # a sentence must share at least this many question content words
+  sentence_ranking: semantic 

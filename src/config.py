@@ -36,6 +36,7 @@ class AppConfig:
     vector_store: VectorStoreConfig
     retrieval: RetrievalConfig
     decision: DecisionConfig
+    generation: GenerationConfig
 
 
 def load_config(path: Path = Path("config.yaml")) -> AppConfig:
@@ -51,6 +52,7 @@ def load_config(path: Path = Path("config.yaml")) -> AppConfig:
             ),
             retrieval=RetrievalConfig(**data["retrieval"]),
             decision=DecisionConfig(**data["decision"]),
+            generation=GenerationConfig(**data["generation"]),
         )
     except (KeyError, TypeError) as exc:
         raise ValueError(f"Invalid config in {path}: {exc}") from exc
@@ -107,3 +109,19 @@ class DecisionConfig:
             raise ValueError("decision.min_term_coverage must be between 0 and 1")
         if self.min_margin < 0:
             raise ValueError("decision.min_margin must be >= 0")
+
+
+@dataclass(frozen=True, slots=True)
+class GenerationConfig:
+    mode: str
+    max_sentences: int
+    min_term_overlap: int
+    sentence_ranking: str
+
+    def __post_init__(self) -> None:
+        if self.mode not in {"extractive", "llm"}:
+            raise ValueError("generation.mode must be 'extractive' or 'llm'")
+        if self.sentence_ranking not in {"lexical", "semantic"}:
+            raise ValueError("generation.sentence_ranking must be 'lexical' or 'semantic'")
+        if self.max_sentences < 1 or self.min_term_overlap < 1:
+            raise ValueError("generation.max_sentences and min_term_overlap must be >= 1")
