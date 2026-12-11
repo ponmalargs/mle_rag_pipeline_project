@@ -111,5 +111,30 @@ def extractive_answer(question: str, decision: Decision, cfg: GenerationConfig,
 def generate(question: str, decision: Decision, cfg: GenerationConfig,
              embedder: Embedder | None = None) -> Answer:
     if cfg.mode == "extractive":
-        return extractive_answer(question, decision, cfg, embedder)
-    raise NotImplementedError("LLM mode is added in Step 4.4")
+        answer = extractive_answer(question, decision, cfg, embedder)
+    else:
+        raise NotImplementedError("LLM mode is added in Step 4.4")
+    return validate_citations(answer, decision)
+
+FABRICATED_CITATION = "FABRICATED_CITATION"
+ABSTAIN_EXPLANATIONS[FABRICATED_CITATION] = (
+    "The generated answer cited a source that was not in the retrieved evidence."
+)
+
+_CITATION = re.compile(r"\[([^\[\]]+)\]")
+
+
+def find_citations(text: str) -> list[str]:
+    """All [bracketed] IDs in the text, in order."""
+    return [c.strip() for c in _CITATION.findall(text)]
+
+
+def validate_citations(answer: Answer, decision: Decision) -> Answer:
+    """Reject an answer citing anything outside the retrieved evidence, or citing nothing."""
+    if not answer.answered:
+        return answer
+    allowed = {c.chunk.document_id for c in decision.evidence}
+    cited = find_citations(answer.text)
+    if not cited or any(c not in allowed for c in cited):
+        return abstention(answer.question, FABRICATED_CITATION, decision, answer.mode)
+    return answer
