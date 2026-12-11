@@ -4,9 +4,10 @@ A local-first retrieval-augmented generation (RAG) prototype that answers Norths
 questions **only from approved knowledge-base articles**, cites its sources, abstains when the
 evidence is insufficient or does not apply, and treats retrieved text as untrusted data.
 
-> **Status:** ingestion, embeddings/vector storage, retrieval, the abstention rule and
-> deterministic grounded generation are complete and calibrated. The final evaluation report
-> (Step 5) is in progress; an optional LLM generation mode is planned.
+> **Status:** complete prototype, evaluated once on `questions.json` with frozen settings:
+> 0 false answers, 3 false abstentions out of 13 answerable questions, faithfulness 1.000.
+> See [`reports/evaluation_report.md`](reports/evaluation_report.md). Recommended next stage:
+> supervised pilot after the improvements listed in the report.
 
 ---
 
@@ -318,7 +319,7 @@ cases) and frozen at git tag **`calibration-v1`** (commit `b11e587d4e3f4cc307520
 | `top_k` (documents) | 3 | Smallest k with recall = 1.0; k = 5 adds nothing |
 | Top-1 similarity τ | 0.68 | Midpoint of the gap between unsupported max (0.651) and supported min (0.716) |
 | Document margin μ | 0.03 | Midpoint of the gap between unsupported max (0.017) and supported min (0.050) |
-| Term coverage θ | 0.33 | Safety net; never decisive on calibration (lowest supported coverage 0.67) |
+| Term coverage θ | 0.5 | Safety net; never decisive on calibration (lowest supported coverage 0.67). Earlier notes listed 0.33; `config.yaml` at `eval-freeze` contained 0.5, which the final run used (see the evaluation report). |
 
 With this few cases, a grid search adds no information beyond the observed ranges, so each
 threshold was set at the midpoint of the gap between the classes. **τ and μ each separate the
@@ -540,26 +541,27 @@ Generated outputs (`artifacts/`) are not committed; they are rebuilt with
 
 ## Submission questions
 
-*Answers are completed with the final evaluation (Step 5). Current position:*
+Full answers with evidence are in
+[`reports/evaluation_report.md`](reports/evaluation_report.md), section 10. In brief:
 
 1. **Which retrieval failures matter most to the support scenario, and why?**
-   Answering a near-miss question with a policy that does not apply (wrong refund, privacy or
-   account-access guidance given confidently and with a citation), followed by ranking errors
-   where the correct document is found but not first. *To be completed with final results.*
+   A confident, cited answer from a policy that does not apply (none occurred: 0 false answers);
+   then missing a document that carries a safety or privacy rule (q13 missed `privacy-data`);
+   then ranking errors between related policies (q01, cal01), which cause unnecessary escalations.
 
 2. **How did you select your no-answer threshold?**
-   See [Calibration and frozen settings](#calibration-and-frozen-settings): midpoints of the
-   observed gaps on the calibration set only, two independent signals required, frozen at tag
-   `calibration-v1` before the final evaluation.
+   On the calibration set only: midpoints of the observed gaps between supported and unsupported
+   cases (τ = 0.68, μ = 0.03), two independent signals required, frozen before the final run.
+   θ = 0.5 was deployed (documented as 0.33 earlier; see the report's disclosure).
 
 3. **What evidence suggests an answer is faithful to retrieved context?**
-   In extractive mode, every answer sentence records the chunk it was copied from, so faithfulness
-   can be checked literally: each sentence must appear verbatim in its cited chunk, and every
-   citation must be a document from the usable evidence (enforced by citation validation). These
-   checks establish that answers say nothing beyond the sources; they do not establish that the
-   right sources were used. cal01 was faithful and correctly cited while answering from the wrong
-   article, which is why answer relevance (required facts) is measured separately.
-   *Final figures follow in Step 5.*
+   Every answer sentence is checked to appear verbatim in its attributed evidence chunk, and every
+   citation must be a usable-evidence document (also enforced at runtime). All answers scored
+   1.000. Faithfulness does not show the right sources were used, so answer relevance (0.950 for
+   answered cases) and citation precision (1.000) are reported separately.
 
 4. **What would you change before allowing live support colleagues to use the system?**
-   *To be completed in Step 5.*
+   A joint-evidence margin rule, thresholds re-estimated on a larger calibration set, reranking and
+   hybrid retrieval; then a supervised pilot with monitoring, a feedback path, an evaluation gate on
+   every knowledge-base or configuration change, and a check that the deployed configuration matches
+   the documented one.
