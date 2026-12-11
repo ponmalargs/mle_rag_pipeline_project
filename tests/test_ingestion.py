@@ -508,7 +508,7 @@ def test_duplicate_text_warns():
 @pytest.fixture
 def no_git(monkeypatch):
     """Keep tests independent of the repository's git state."""
-    monkeypatch.setattr("src.ingestion._git_state", lambda: {"commit": "test", "dirty": False})
+    monkeypatch.setattr("src.ingestion.git_state", lambda: {"commit": "test", "dirty": False})
 
 
 def test_write_then_read_round_trip(tmp_path: Path, no_git):

@@ -623,51 +623,24 @@ import tempfile
 from dataclasses import asdict
 from datetime import datetime, timezone
 
+from src.utils import atomic_write_text, git_state, sha256_text
+
 INGESTION_MANIFEST_VERSION = 1
 CHUNKS_FILE = "chunks.jsonl"
 MANIFEST_FILE = "ingestion_manifest.json"
 
 
-def _sha256_text(text: str) -> str:
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
-
-def _atomic_write_text(path: Path, content: str) -> None:
-    """Write via a temp file in the same directory, then atomically replace the target."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
-    try:
-        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as f:
-            f.write(content)
-            f.flush()
-            os.fsync(f.fileno())
-        os.replace(tmp_name, path)
-    except BaseException:
-        Path(tmp_name).unlink(missing_ok=True)
-        raise
 
 
 def corpus_sha256(documents: list[Document]) -> str:
     """One fingerprint for the exact set of source files and their bytes."""
     lines = sorted(f"{d.source_path}\t{d.raw_sha256}" for d in documents)
-    return _sha256_text("\n".join(lines))
+    return sha256_text("\n".join(lines))
 
 
 def config_sha256(cfg: ChunkConfig) -> str:
-    return _sha256_text(json.dumps(asdict(cfg), sort_keys=True))
-
-
-def _git_state() -> dict:
-    """Current commit and whether the working tree has uncommitted changes."""
-    try:
-        commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True,
-                                text=True, check=True).stdout.strip()
-        status = subprocess.run(["git", "status", "--porcelain"], capture_output=True,
-                                text=True, check=True).stdout
-        return {"commit": commit, "dirty": bool(status.strip())}
-    except (OSError, subprocess.CalledProcessError):
-        return {"commit": None, "dirty": None}
-
+    return sha256_text(json.dumps(asdict(cfg), sort_keys=True))
 
 def serialize_chunks(chunks: list[Chunk]) -> str:
     return "".join(json.dumps(c.to_record(), ensure_ascii=False) + "\n" for c in chunks)
@@ -683,7 +656,7 @@ def build_manifest(documents: list[Document], chunks: list[Chunk],
         "manifest_version": INGESTION_MANIFEST_VERSION,
         "chunk_schema_version": CHUNK_SCHEMA_VERSION,
         "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-        "git": _git_state(),
+        "git": git_state(),
         "python": platform.python_version(),
         "chunking": asdict(cfg),
         "config_sha256": config_sha256(cfg),
@@ -691,7 +664,7 @@ def build_manifest(documents: list[Document], chunks: list[Chunk],
         "document_count": len(documents),
         "chunk_count": len(chunks),
         "chunks_file": CHUNKS_FILE,
-        "chunks_sha256": _sha256_text(chunks_text),
+        "chunks_sha256": sha256_text(chunks_text),
         "safety_flagged_chunks": [c.chunk_id for c in chunks if c.safety_flags],
         "documents": [
             {
@@ -711,8 +684,8 @@ def write_outputs(documents: list[Document], chunks: list[Chunk],
     """Persist chunks, then the manifest last (it marks the build as complete)."""
     chunks_text = serialize_chunks(chunks)
     manifest = build_manifest(documents, chunks, cfg, chunks_text)
-    _atomic_write_text(out_dir / CHUNKS_FILE, chunks_text)
-    _atomic_write_text(out_dir / MANIFEST_FILE,
+    atomic_write_text(out_dir / CHUNKS_FILE, chunks_text)
+    atomic_write_text(out_dir / MANIFEST_FILE,
                        json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
     logger.info("Wrote %d chunks to %s", len(chunks), out_dir / CHUNKS_FILE)
     return manifest
@@ -731,7 +704,7 @@ def read_chunks(out_dir: Path) -> list[Chunk]:
     if manifest.get("chunk_schema_version") != CHUNK_SCHEMA_VERSION:
         raise ValueError("Chunk schema changed since the last build; rebuild")
     text = (out_dir / manifest["chunks_file"]).read_text(encoding="utf-8")
-    if _sha256_text(text) != manifest["chunks_sha256"]:
+    if sha256_text(text) != manifest["chunks_sha256"]:
         raise ValueError(f"{manifest['chunks_file']} does not match its manifest; rebuild")
     chunks = [Chunk.from_record(json.loads(line)) for line in text.splitlines() if line]
     if len(chunks) != manifest["chunk_count"]:
