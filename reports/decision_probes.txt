@@ -1,0 +1,10 @@
+id       label    decision            top  margin  cover  missing / evidence
+cal01    answer   ANSWER            0.756   0.050   0.67  ['invoice-corrections#1', 'billing-refunds#0', 'billing-refunds#2'] OK
+cal02    answer   ANSWER            0.716   0.121   1.00  ['account-mfa#0'] OK
+cal03    answer   ANSWER            0.822   0.191   0.67  ['technical-api-limits#0', 'technical-api-limits#1'] OK
+cal04    abstain  LOW_SCORE         0.601   0.010   0.00  [] OK
+cal05    abstain  LOW_SCORE         0.651   0.017   0.00  [] OK
+cal06    abstain  LOW_SCORE         0.568   0.014   0.00  [] OK
+probe1   -        ANSWER            0.733   0.130   0.75  ['billing-refunds#2'] 
+probe2   -        LOW_SCORE         0.658   0.089   0.00  [] 
+probe3   -        LOW_SCORE         0.360   0.025   0.00  [] 
