@@ -45,7 +45,7 @@ class Decision:
     safety_events: tuple[SafetyEvent, ...]
 
 
-def _stem(word: str) -> str:
+def stem(word: str) -> str:
     return word[:_STEM_LEN] if len(word) > _STEM_LEN else word
 
 
@@ -64,8 +64,8 @@ def term_coverage(question: str, evidence: tuple[RetrievedChunk, ...]) -> tuple[
     if not terms:
         return 0.0, ()
     evidence_text = " ".join(f"{c.chunk.title} {c.chunk.normalized_text}" for c in evidence)
-    evidence_stems = {_stem(t) for t in content_terms(evidence_text)}
-    missing = tuple(t for t in terms if _stem(t) not in evidence_stems)
+    evidence_stems = {stem(t) for t in content_terms(evidence_text)}
+    missing = tuple(t for t in terms if stem(t) not in evidence_stems)
     return 1 - len(missing) / len(terms), missing
 
 
