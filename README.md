@@ -69,7 +69,7 @@ Afterwards, set `HF_HUB_OFFLINE=1` in `.env` to run fully offline.
 | `python -m src.retrieval "question" ...` | Show document ranking and scores for questions |
 | `python -m src.calibration baseline` | Retrieval metrics and score distributions on the calibration set |
 | `python -m src.calibration decisions` | Answer/abstain decisions on the calibration set (`--probe` for extra questions) |
-| `pytest -q` | Run the test suite |
+
 
 Prefix each with `uv run --env-file .env`. Exit codes: `0` success, `2` invalid or stale
 data (clear message), `1` unexpected error (traceback).
