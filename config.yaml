@@ -35,6 +35,6 @@ decision:
 
 generation:
   mode: extractive        # extractive (deterministic, no key) | llm (Step 4.4)
-  max_sentences: 2        # sentences quoted in an answer
+  max_sentences: 3        # sentences quoted in an answer
   min_term_overlap: 1     # a sentence must share at least this many question content words
   sentence_ranking: semantic 
