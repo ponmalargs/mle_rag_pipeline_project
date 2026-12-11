@@ -78,7 +78,7 @@ def extractive_answer(question: str, decision: Decision, cfg: GenerationConfig,
     for c in decision.evidence:
         for i, sentence in enumerate(split_sentences(c.chunk.normalized_text)):
             overlap = _overlap(question_stems, sentence)
-            if overlap >= cfg.min_term_overlap:
+            if cfg.overlap_gate == "answer" or overlap >= cfg.min_term_overlap:
                 candidates.append((overlap, c.score, doc_rank[c.chunk.document_id],
                                    c.chunk.chunk_index, i, sentence, c))
 
@@ -97,6 +97,8 @@ def extractive_answer(question: str, decision: Decision, cfg: GenerationConfig,
                        key=lambda i: (-candidates[i][0], -candidates[i][1], candidates[i][2:5]))
 
     best = [candidates[i] for i in order[: cfg.max_sentences]]
+    if max(x[0] for x in best) < cfg.min_term_overlap:
+        return abstention(question, NO_SUPPORTING_SENTENCE, decision, "extractive")
     best.sort(key=lambda x: (x[2], x[3], x[4]))       # present in source order
 
     sentences = tuple(AnswerSentence(s, c.chunk.chunk_id, c.chunk.document_id)

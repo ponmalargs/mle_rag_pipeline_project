@@ -117,6 +117,7 @@ class GenerationConfig:
     max_sentences: int
     min_term_overlap: int
     sentence_ranking: str
+    overlap_gate: str
 
     def __post_init__(self) -> None:
         if self.mode not in {"extractive", "llm"}:
@@ -125,3 +126,5 @@ class GenerationConfig:
             raise ValueError("generation.sentence_ranking must be 'lexical' or 'semantic'")
         if self.max_sentences < 1 or self.min_term_overlap < 1:
             raise ValueError("generation.max_sentences and min_term_overlap must be >= 1")
+        if self.overlap_gate not in {"sentence", "answer"}:
+            raise ValueError("generation.overlap_gate must be 'sentence' or 'answer'")

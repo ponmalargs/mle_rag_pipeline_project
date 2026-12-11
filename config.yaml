@@ -38,3 +38,4 @@ generation:
   max_sentences: 3        # sentences quoted in an answer
   min_term_overlap: 1     # a sentence must share at least this many question content words
   sentence_ranking: semantic 
+  overlap_gate: answer        # sentence: every sentence must share a question word | answer: at least one selected sentence must

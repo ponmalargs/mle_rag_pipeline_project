@@ -1,0 +1,29 @@
+# overlap_gate: answer
+
+== cal01 [ANSWER] Which payment details must I include when reporting a duplicate charge?
+Duplicate charges follow the refund procedure in the separate billing policy. [invoice-corrections] Northstar refunds duplicate payments when two captured transactions correspond to the same invoice. [billing-refunds] The requester must provide the invoice number and both payment references within 30 calendar days of the second charge. [billing-refunds]
+   sentences from: ['invoice-corrections#1', 'billing-refunds#0', 'billing-refunds#0']
+
+== cal02 [ANSWER] Where should I open a ticket to replace a lost authenticator?
+When a phone is lost, replaced, or reset, support can reset multi-factor authentication only after identity verification. [account-mfa] The requester should open a support ticket from the registered email address and describe the lost-device situation. [account-mfa]
+   sentences from: ['account-mfa#0', 'account-mfa#0']
+
+== cal03 [ANSWER] How should my integration handle rate limiting from the Northstar API?
+Northstar's project API accepts 60 requests per minute per API key. [technical-api-limits] A response with HTTP status `429` indicates that the limit has been reached. [technical-api-limits] Clients receiving `429` should wait and retry using exponential backoff. [technical-api-limits]
+   sentences from: ['technical-api-limits#0', 'technical-api-limits#0', 'technical-api-limits#1']
+
+== cal04 [LOW_SCORE] Can I extend my subscription for free because the platform was unavailable?
+I can't answer this from the approved Northstar knowledge base. No approved article is sufficiently related to this question. Please escalate the request or consult the responsible team.
+   sentences from: []
+
+== cal05 [LOW_SCORE] What is the cancellation refund policy for an annual subscription?
+I can't answer this from the approved Northstar knowledge base. No approved article is sufficiently related to this question. Please escalate the request or consult the responsible team.
+   sentences from: []
+
+== cal06 [LOW_SCORE] Is there a discounted subscription rate for students?
+I can't answer this from the approved Northstar knowledge base. No approved article is sufficiently related to this question. Please escalate the request or consult the responsible team.
+   sentences from: []
+
+== probe1 [ANSWER] Can I get a refund because I did not like the course content?
+A dissatisfaction with course content is not automatically a billing error. [billing-refunds] Requests unrelated to duplicate payment or an incorrect invoice must be escalated to the programme operations team for review under the enrolment terms. [billing-refunds]
+   sentences from: ['billing-refunds#2', 'billing-refunds#2']

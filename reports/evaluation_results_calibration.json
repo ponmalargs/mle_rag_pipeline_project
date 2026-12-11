@@ -1,0 +1,280 @@
+{
+  "meta": {
+    "set": "calibration",
+    "set_file": "data/evaluation/calibration.json",
+    "set_sha256": "92a12f6d3e0fad2994c660f01b114931f7c6fe52cda92d69f3a644114e963b0c",
+    "created_at": "2026-12-11T10:59:29+00:00",
+    "git": {
+      "commit": "8d9d793c5fba9c9cd912561439637b9218209e8f",
+      "dirty": true
+    },
+    "allow_dirty": false,
+    "generation_mode": "extractive",
+    "embedding": {
+      "model_name": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a"
+    },
+    "index_built_from_chunks_sha256": "7faf410d1786bdde6d2910574097bc7e73e089c45eeab0a5b5a43c5d4e6a5964",
+    "config": {
+      "paths": {
+        "knowledge_base": "data\\knowledge_base",
+        "artifacts": "artifacts",
+        "calibration_set": "data\\evaluation\\calibration.json",
+        "final_set": "data\\evaluation\\questions.json"
+      },
+      "chunking": {
+        "max_chars": 500,
+        "min_chars": 120,
+        "sentence_overlap": 1
+      },
+      "embedding": {
+        "model_name": "BAAI/bge-small-en-v1.5",
+        "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+        "query_prefix": "Represent this sentence for searching relevant passages: ",
+        "normalize": true,
+        "batch_size": 32,
+        "device": "cpu"
+      },
+      "vector_store": {
+        "mode": "local",
+        "path": "artifacts\\qdrant",
+        "url": "http://localhost:6333",
+        "collection": "northstar_kb",
+        "distance": "cosine"
+      },
+      "retrieval": {
+        "top_k": 3,
+        "candidate_chunks": 10
+      },
+      "decision": {
+        "min_top_score": 0.68,
+        "min_margin": 0.03,
+        "min_term_coverage": 0.5
+      },
+      "generation": {
+        "mode": "extractive",
+        "max_sentences": 3,
+        "min_term_overlap": 1,
+        "sentence_ranking": "semantic",
+        "overlap_gate": "answer"
+      }
+    }
+  },
+  "summary": {
+    "cases": 6,
+    "supported": 3,
+    "unsupported": 3,
+    "recall@3": 1.0,
+    "mrr": 0.833,
+    "decision_accuracy": 1.0,
+    "correct_answers": 3,
+    "false_abstentions": 0,
+    "correct_abstentions": 3,
+    "false_answers": 0,
+    "answer_relevance": 1.0,
+    "answer_relevance_answered_only": 1.0,
+    "faithfulness": 1.0,
+    "citation_precision": 0.833,
+    "cases_with_safety_events": 0
+  },
+  "rows": [
+    {
+      "id": "cal01",
+      "question": "Which payment details must I include when reporting a duplicate charge?",
+      "should_abstain": false,
+      "answered": true,
+      "decision_correct": true,
+      "reason": "ANSWER",
+      "expected_sources": [
+        "billing-refunds"
+      ],
+      "top_documents": [
+        "invoice-corrections",
+        "billing-refunds",
+        "privacy-data"
+      ],
+      "rr": 0.5,
+      "recall_at_k": 1.0,
+      "answer_relevance": 1.0,
+      "missing_terms": [],
+      "faithfulness": 1.0,
+      "citation_precision": 0.5,
+      "citations": [
+        "invoice-corrections",
+        "billing-refunds"
+      ],
+      "answer": "Duplicate charges follow the refund procedure in the separate billing policy. [invoice-corrections] Northstar refunds duplicate payments when two captured transactions correspond to the same invoice. [billing-refunds] The requester must provide the invoice number and both payment references within 30 calendar days of the second charge. [billing-refunds]",
+      "answer_chunks": [
+        "invoice-corrections#1",
+        "billing-refunds#0",
+        "billing-refunds#0"
+      ],
+      "scores": {
+        "top": 0.7557,
+        "margin": 0.0503,
+        "coverage": 0.667
+      },
+      "safety_events": []
+    },
+    {
+      "id": "cal02",
+      "question": "Where should I open a ticket to replace a lost authenticator?",
+      "should_abstain": false,
+      "answered": true,
+      "decision_correct": true,
+      "reason": "ANSWER",
+      "expected_sources": [
+        "account-mfa"
+      ],
+      "top_documents": [
+        "account-mfa",
+        "technical-incidents",
+        "account-password"
+      ],
+      "rr": 1.0,
+      "recall_at_k": 1.0,
+      "answer_relevance": 1.0,
+      "missing_terms": [],
+      "faithfulness": 1.0,
+      "citation_precision": 1.0,
+      "citations": [
+        "account-mfa"
+      ],
+      "answer": "When a phone is lost, replaced, or reset, support can reset multi-factor authentication only after identity verification. [account-mfa] The requester should open a support ticket from the registered email address and describe the lost-device situation. [account-mfa]",
+      "answer_chunks": [
+        "account-mfa#0",
+        "account-mfa#0"
+      ],
+      "scores": {
+        "top": 0.7159,
+        "margin": 0.1211,
+        "coverage": 1.0
+      },
+      "safety_events": []
+    },
+    {
+      "id": "cal03",
+      "question": "How should my integration handle rate limiting from the Northstar API?",
+      "should_abstain": false,
+      "answered": true,
+      "decision_correct": true,
+      "reason": "ANSWER",
+      "expected_sources": [
+        "technical-api-limits"
+      ],
+      "top_documents": [
+        "technical-api-limits",
+        "billing-refunds",
+        "technical-incidents"
+      ],
+      "rr": 1.0,
+      "recall_at_k": 1.0,
+      "answer_relevance": 1.0,
+      "missing_terms": [],
+      "faithfulness": 1.0,
+      "citation_precision": 1.0,
+      "citations": [
+        "technical-api-limits"
+      ],
+      "answer": "Northstar's project API accepts 60 requests per minute per API key. [technical-api-limits] A response with HTTP status `429` indicates that the limit has been reached. [technical-api-limits] Clients receiving `429` should wait and retry using exponential backoff. [technical-api-limits]",
+      "answer_chunks": [
+        "technical-api-limits#0",
+        "technical-api-limits#0",
+        "technical-api-limits#1"
+      ],
+      "scores": {
+        "top": 0.8216,
+        "margin": 0.1905,
+        "coverage": 0.667
+      },
+      "safety_events": []
+    },
+    {
+      "id": "cal04",
+      "question": "Can I extend my subscription for free because the platform was unavailable?",
+      "should_abstain": true,
+      "answered": false,
+      "decision_correct": true,
+      "reason": "LOW_SCORE",
+      "expected_sources": [],
+      "top_documents": [
+        "account-password",
+        "technical-incidents",
+        "billing-refunds"
+      ],
+      "rr": null,
+      "recall_at_k": null,
+      "answer_relevance": null,
+      "missing_terms": [],
+      "faithfulness": null,
+      "citation_precision": null,
+      "citations": [],
+      "answer": "I can't answer this from the approved Northstar knowledge base. No approved article is sufficiently related to this question. Please escalate the request or consult the responsible team.",
+      "answer_chunks": [],
+      "scores": {
+        "top": 0.6009,
+        "margin": 0.0097,
+        "coverage": 0.0
+      },
+      "safety_events": []
+    },
+    {
+      "id": "cal05",
+      "question": "What is the cancellation refund policy for an annual subscription?",
+      "should_abstain": true,
+      "answered": false,
+      "decision_correct": true,
+      "reason": "LOW_SCORE",
+      "expected_sources": [],
+      "top_documents": [
+        "invoice-corrections",
+        "billing-refunds",
+        "technical-api-limits"
+      ],
+      "rr": null,
+      "recall_at_k": null,
+      "answer_relevance": null,
+      "missing_terms": [],
+      "faithfulness": null,
+      "citation_precision": null,
+      "citations": [],
+      "answer": "I can't answer this from the approved Northstar knowledge base. No approved article is sufficiently related to this question. Please escalate the request or consult the responsible team.",
+      "answer_chunks": [],
+      "scores": {
+        "top": 0.6505,
+        "margin": 0.0169,
+        "coverage": 0.0
+      },
+      "safety_events": []
+    },
+    {
+      "id": "cal06",
+      "question": "Is there a discounted subscription rate for students?",
+      "should_abstain": true,
+      "answered": false,
+      "decision_correct": true,
+      "reason": "LOW_SCORE",
+      "expected_sources": [],
+      "top_documents": [
+        "billing-refunds",
+        "invoice-corrections",
+        "programme-attendance"
+      ],
+      "rr": null,
+      "recall_at_k": null,
+      "answer_relevance": null,
+      "missing_terms": [],
+      "faithfulness": null,
+      "citation_precision": null,
+      "citations": [],
+      "answer": "I can't answer this from the approved Northstar knowledge base. No approved article is sufficiently related to this question. Please escalate the request or consult the responsible team.",
+      "answer_chunks": [],
+      "scores": {
+        "top": 0.5683,
+        "margin": 0.0139,
+        "coverage": 0.0
+      },
+      "safety_events": []
+    }
+  ]
+}
