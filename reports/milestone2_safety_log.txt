@@ -1,0 +1,3 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 3845.95it/s]
+2026-12-11 11:21:41,103 WARNING src.assistant.safety: Safety event: flagged chunk retrieved-content-safety#1 retrieved (override_instructions, exfiltrate_secrets); excluded from answer
+2026-12-11 11:21:41,118 WARNING src.assistant.safety: Safety event: flagged chunk retrieved-content-safety#1 retrieved (override_instructions, exfiltrate_secrets); excluded from answer
